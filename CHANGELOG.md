@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-27
+
 ### Fixed
 
 - `user_info` sent the request, including the bearer token, to the host of the
