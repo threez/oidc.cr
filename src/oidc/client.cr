@@ -31,15 +31,28 @@ class OIDC::Client < OAuth2::Client
   end
 
   def user_info(access_token : OAuth2::AccessToken, *, user_info_class = UserInfo)
-    client = http_client
-    access_token.authenticate(client)
     userinfo_endpoint = @config.userinfo_endpoint || raise Error.new("no userinfo_endpoint in #{@url}")
-    req = client.post(userinfo_endpoint, headers: DEFAULT_HEADERS.dup)
+    uri = URI.parse(userinfo_endpoint)
+    request = HTTP::Request.new("POST", uri.request_target, DEFAULT_HEADERS)
+    access_token.authenticate(request, uri.scheme == "https")
 
-    if req.status_code != 200
-      raise Error.new("#{req.status} #{req.body}")
+    # the endpoint may live on a different host than the token endpoint
+    client = http_client
+    client = HTTP::Client.new(uri) unless same_server?(client, uri)
+    begin
+      response = client.exec(request)
+    ensure
+      client.close unless client == @http_client
     end
 
-    user_info_class.from_json(req.body)
+    if response.status_code != 200
+      raise Error.new("#{response.status} #{response.body}")
+    end
+
+    user_info_class.from_json(response.body)
+  end
+
+  private def same_server?(client : HTTP::Client, uri : URI) : Bool
+    client.host == uri.hostname && client.port == (uri.port || URI.default_port(uri.scheme || ""))
   end
 end
