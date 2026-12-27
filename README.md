@@ -9,7 +9,7 @@ OIDC client for crystal extends the regular `OAuth2::Client`.
    ```yaml
    dependencies:
      oidc:
-       github: threez/oidc
+       github: threez/oidc.cr
    ```
 
 2. Run `shards install`
@@ -18,8 +18,11 @@ OIDC client for crystal extends the regular `OAuth2::Client`.
 
 ```crystal
 require "oidc"
+require "uuid"
 
-client = OIDC::Client.new("http://example.com/", "client-id", "ALSJDHJKASHGDJHGASKDJG")
+client = OIDC::Client.new("https://example.com/.well-known/openid-configuration",
+  "client-id", "ALSJDHJKASHGDJHGASKDJG",
+  redirect_uri: "https://app.example.com/callback")
 
 # use the client to get authorize uri
 state = UUID.random
